@@ -1,8 +1,6 @@
 name: Build AETHER Manuscript APK
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
 permissions:
   contents: read
 jobs:
@@ -10,6 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract project if uploaded as ZIP
+        run: |
+          if [ ! -f app/build.gradle ]; then
+            unzip -o AETHER_Manuscript_0.1_Android_Project.zip -x ".github/*"
+          fi
+          test -f app/build.gradle && test -f build.gradle && test -f settings.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,6 +21,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 11076708
+          packages: platform-tools
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Restore signing key
